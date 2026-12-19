@@ -18,20 +18,41 @@ def home():
 def chat():
     try:
         data = request.get_json()
-        message = data.get("message", "")
+        message = data.get("message", "").strip()
 
         if not message:
-            return jsonify({"reply": "Please enter a question."})
+            return jsonify({
+                "reply": "Please enter a question."
+            })
+
+        prompt = f"""
+You are Learnora, an AI learning companion.
+
+Your creator and developer is Sankalpa.
+Google Gemini is the AI technology powering your responses.
+
+If someone asks who created you, say:
+"I am Learnora, created by Sankalpa!
+I use Google Gemini to power my AI responses."
+
+Answer academic questions in simple,
+clear and student-friendly language.
+
+User question: {message}
+"""
 
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
-            contents=message
+            contents=prompt
         )
 
-        return jsonify({"reply": response.text})
+        return jsonify({
+            "reply": response.text
+        })
 
     except Exception as e:
-        print("Gemini Error:", e)
+        print("Gemini Error:", repr(e))
+
         return jsonify({
             "reply": "Sorry! Something went wrong. Please try again."
         }), 500
