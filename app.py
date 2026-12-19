@@ -1,65 +1,41 @@
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Learnora - AI Learning Companion</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
+from flask import Flask, render_template, request, jsonify
+from google import genai
+import os
 
-<body>
+app = Flask(__name__)
 
-    <!-- Welcome Animation -->
-    <div id="welcome-screen">
-        <div class="welcome-content">
-            <h1>Welcome to Learnora</h1>
-            <p>Your Smart AI Learning Companion</p>
-            <span>Learn Smarter. Grow Better.</span>
-        </div>
-    </div>
+client = genai.Client(
+    api_key=os.environ.get("GEMINI_API_KEY")
+)
 
-    <!-- Main Chat Website -->
-    <div id="main-website">
+@app.route("/")
+def home():
+    return render_template("index.html")
 
-        <header>
-            <h1>Learnora</h1>
-            <p>Your Smart AI Learning Companion</p>
-        </header>
 
-        <main>
-            <div class="chat-container">
-                <h2>How can I help you today?</h2>
-                <p>Ask anything. Learn something new.</p>
+@app.route("/chat", methods=["POST"])
+def chat():
+    try:
+        data = request.get_json()
+        message = data.get("message", "")
 
-                <div id="chat-box">
-                    <div class="bot-message">
-                        Hello! I'm Learnora. How can I help you?
-                    </div>
-                </div>
+        if not message:
+            return jsonify({"reply": "Please enter a question."})
 
-                <div class="input-area">
-                    <input type="text" id="user-input"
-                    placeholder="Ask your question...">
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=message
+        )
 
-                    <button onclick="sendMessage()">Send</button>
-                </div>
-            </div>
-        </main>
+        return jsonify({"reply": response.text})
 
-    </div>
+    except Exception as e:
+        print("Gemini Error:", e)
+        return jsonify({
+            "reply": "Sorry! Something went wrong. Please try again."
+        }), 500
 
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
 
-    <script>
-        window.addEventListener("load", function() {
-            setTimeout(function() {
-                document.getElementById("welcome-screen")
-                    .classList.add("hide-welcome");
-
-                document.getElementById("main-website")
-                    .classList.add("show-website");
-            }, 3000);
-        });
-    </script>
-
-</body>
-</html>
+if __name__ == "__main__":
+    app.run()
