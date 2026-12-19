@@ -2,61 +2,37 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Learnora - AI Learning Companion</title>
+    <title>Learnora AI Chatbot</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
 
-    <!-- Welcome Animation -->
-    <div id="welcome-screen">
-        <div class="welcome-content">
-            <h1>Welcome to Learnora</h1>
-            <p>Your Smart AI Learning Companion</p>
-            <span>Learn Smarter. Grow Better.</span>
-        </div>
-    </div>
+    <header>
+        <h1>Learnora</h1>
+        <p>Your Smart AI Assistant</p>
+    </header>
 
-    <!-- Main Website -->
-    <div id="main-website">
+    <main>
+        <div class="chat-container">
+            <h2>Welcome to Learnora!</h2>
+            <p>Ask anything. Learn something new.</p>
 
-        <header>
-            <h1>Learnora</h1>
-            <p>Your Smart AI Learning Companion</p>
-        </header>
-
-        <main>
-            <div class="chat-container">
-                <h2>How can I help you today?</h2>
-                <p>Ask anything. Learn something new.</p>
-
-                <div id="chat-box">
-                    <div class="bot-message">
-                        Hello! I'm Learnora. How can I help you?
-                    </div>
-                </div>
-
-                <div class="input-area">
-                    <input type="text" id="user-input"
-                    placeholder="Ask your question...">
-
-                    <button onclick="sendMessage()">Send</button>
+            <div id="chat-box">
+                <div class="bot-message">
+                    Hello! I'm Learnora. How can I help you?
                 </div>
             </div>
-        </main>
 
-    </div>
+            <div class="input-area">
+                <input type="text" id="user-input"
+                placeholder="Ask your question...">
+
+                <button onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </main>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
-
-    <script>
-        window.addEventListener("load", function() {
-            setTimeout(function() {
-                document.getElementById("welcome-screen").classList.add("hide-welcome");
-                document.getElementById("main-website").classList.add("show-website");
-            }, 3000);
-        });
-    </script>
 
 </body>
 </html>
