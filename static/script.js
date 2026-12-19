@@ -1,41 +1,35 @@
 
-async function sendMessage() {
-    const input = document.getElementById("user-input");
-    const chatBox = document.getElementById("chat-box");
+/* ChatGPT-style message alignment */
 
-    const message = input.value.trim();
-    if (!message) return;
+#chat-box {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px;
+    overflow-y: auto;
+}
 
-    // Display user message on the right
-    const userMessage = document.createElement("div");
-    userMessage.className = "user-message";
-    userMessage.textContent = message;
-    chatBox.appendChild(userMessage);
+/* User messages - RIGHT */
+.user-message {
+    align-self: flex-end;
+    max-width: 75%;
+    background: #f8d9eb;
+    color: #333;
+    padding: 12px 18px;
+    border-radius: 18px 18px 4px 18px;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
 
-    input.value = "";
-    chatBox.scrollTop = chatBox.scrollHeight;
-
-    try {
-        const response = await fetch("/chat", {
-            method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({message: message})
-        });
-
-        const data = await response.json();
-
-        // Display Learnora answer on the left
-        const botMessage = document.createElement("div");
-        botMessage.className = "bot-message";
-        botMessage.textContent = data.reply || "No answer received.";
-        chatBox.appendChild(botMessage);
-
-    } catch (error) {
-        const errorMessage = document.createElement("div");
-        errorMessage.className = "bot-message";
-        errorMessage.textContent = "Connection error! Please try again.";
-        chatBox.appendChild(errorMessage);
-    }
-
-    chatBox.scrollTop = chatBox.scrollHeight;
+/* Learnora responses - LEFT */
+.bot-message {
+    align-self: flex-start;
+    max-width: 85%;
+    background: #eee5fa;
+    color: #333;
+    padding: 14px 18px;
+    border-radius: 18px 18px 18px 4px;
+    text-align: left;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
 }
