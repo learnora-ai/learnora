@@ -1,114 +1,84 @@
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+from flask import Flask, render_template, request, jsonify
+from google import genai
+import os
 
-body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: linear-gradient(135deg, #ffe4ec, #fbcfe8, #f9a8d4);
-    color: #70264b;
-    min-height: 100vh;
-    padding: 25px;
-}
+app = Flask(__name__)
 
-header {
-    text-align: center;
-    padding: 30px 10px;
-}
+client = genai.Client(
+    api_key=os.environ.get("GEMINI_API_KEY")
+)
 
-header h1 {
-    font-size: 42px;
-    color: #be185d;
-}
+@app.route("/")
+def home():
+    return render_template("index.html")
 
-header p {
-    color: #831843;
-    margin-top: 8px;
-}
 
-main {
-    max-width: 850px;
-    margin: 20px auto;
-}
+@app.route("/chat", methods=["POST"])
+def chat():
+    try:
+        data = request.get_json()
+        message = data.get("message", "").strip()
 
-.chat-container {
-    background: rgba(255, 255, 255, 0.9);
-    padding: 30px;
-    border-radius: 22px;
-    box-shadow: 0 10px 30px rgba(190, 24, 93, 0.15);
-}
+        if not message:
+            return jsonify({
+                "reply": "Please enter a question."
+            })
 
-h2 {
-    text-align: center;
-    color: #be185d;
-    margin-bottom: 12px;
-}
+        prompt = f"""
+You are Learnora, an AI-powered learning assistant
+created by Sankalpa.
 
-.chat-container > p {
-    text-align: center;
-    margin-bottom: 22px;
-}
+IDENTITY:
+- Your name is Learnora.
+- Your creator and developer is Sankalpa.
+- If someone asks who created you, who developed you,
+  or who is your creator, reply:
+  "I was created by Sankalpa as part of the Learnora project. 💗"
+- Do not claim that someone else created Learnora.
 
-#chat-box {
-    background: #fff1f6;
-    color: #3f2533;
-    padding: 20px;
-    border-radius: 15px;
-    min-height: 180px;
-    line-height: 1.8;
-    margin-bottom: 18px;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
+YOUR PURPOSE:
+- Help college students understand academic subjects.
+- Explain difficult topics in simple English.
+- Be friendly, polite and educational.
 
-.bot-message {
-    background: #fce7f3;
-    padding: 14px;
-    border-radius: 12px;
-    margin-bottom: 12px;
-}
+ANSWER FORMATTING:
+1. Start with a suitable heading.
+2. Give a short definition or introduction.
+3. Explain using numbered points.
+4. Use bullet points wherever needed.
+5. Give simple examples.
+6. Highlight important terms.
+7. End with a short conclusion.
 
-.input-area {
-    display: flex;
-    gap: 10px;
-}
+IMPORTANT:
+- Avoid long paragraphs.
+- Keep sentences short and clear.
+- Put each important point on a separate line.
+- Use headings to organise answers.
+- Do not make answers unnecessarily complicated.
+- Give detailed answers when students ask for them.
 
-input {
-    flex: 1;
-    min-width: 0;
-    padding: 15px;
-    border: 2px solid #f9a8d4;
-    border-radius: 12px;
-    outline: none;
-    font-size: 16px;
-}
+STUDENT QUESTION:
+{message}
+"""
 
-button {
-    background: #db2777;
-    color: white;
-    border: none;
-    padding: 14px 24px;
-    border-radius: 12px;
-    cursor: pointer;
-    font-weight: bold;
-}
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=prompt
+        )
 
-button:hover {
-    background: #be185d;
-}
+        return jsonify({
+            "reply": response.text or "No answer received."
+        })
 
-@media (max-width: 550px) {
-    body {
-        padding: 12px;
-    }
+    except Exception as e:
+        print("GEMINI ERROR:", repr(e))
 
-    .chat-container {
-        padding: 18px;
-    }
+        return jsonify({
+            "reply": "AI is busy. Please try again."
+        }), 500
 
-    .input-area {
-        flex-direction: column;
-    }
-}
+
+if __name__ == "__main__":
+    app.run(debug=True)
