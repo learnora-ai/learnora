@@ -22,12 +22,38 @@ def chat():
         if not message:
             return jsonify({"reply": "Please enter a question."})
 
+        prompt = f"""
+        You are Learnora, an AI learning assistant for college students.
+
+        Answer the following question in simple, clear language.
+
+        Follow this format whenever suitable:
+
+        1. Start with a short heading.
+        2. Give a brief definition or introduction.
+        3. Explain the answer using numbered points.
+        4. Use bullet points for lists.
+        5. Include a simple example when useful.
+        6. End with a short conclusion.
+
+        IMPORTANT:
+        - Avoid long paragraphs.
+        - Keep sentences short.
+        - Put each important point on a separate line.
+        - Use headings to organise the answer.
+        - Make answers easy for students to understand.
+
+        Student's question: {message}
+        """
+
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
-            contents=message
+            contents=prompt
         )
 
-        return jsonify({"reply": response.text or "No answer received."})
+        return jsonify({
+            "reply": response.text or "No answer received."
+        })
 
     except Exception as e:
         print("GEMINI ERROR:", repr(e))
