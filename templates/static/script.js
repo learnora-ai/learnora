@@ -21,15 +21,22 @@ async function sendMessage() {
     try {
         const response = await fetch("/chat", {
             method: "POST",
-            headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({message: message})
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: message })
         });
 
         const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.reply || "Server error: " + response.status);
+        }
+
         botMessage.textContent = data.reply || "No reply received.";
 
     } catch (error) {
-        botMessage.textContent = "Connection error. Please try again.";
-        console.error(error);
+        console.error("Chat Error:", error);
+        botMessage.textContent = "Sorry, " + error.message;
     }
 }
