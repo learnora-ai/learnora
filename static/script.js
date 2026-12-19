@@ -1,3 +1,4 @@
+
 async function sendMessage() {
     const input = document.getElementById("user-input");
     const chatBox = document.getElementById("chat-box");
@@ -5,8 +6,14 @@ async function sendMessage() {
     const message = input.value.trim();
     if (!message) return;
 
-    chatBox.innerHTML += "<p>You: " + message + "</p>";
+    // Display user message on the right
+    const userMessage = document.createElement("div");
+    userMessage.className = "user-message";
+    userMessage.textContent = message;
+    chatBox.appendChild(userMessage);
+
     input.value = "";
+    chatBox.scrollTop = chatBox.scrollHeight;
 
     try {
         const response = await fetch("/chat", {
@@ -16,8 +23,19 @@ async function sendMessage() {
         });
 
         const data = await response.json();
-        chatBox.innerHTML += "<p>Learnora: " + data.reply + "</p>";
+
+        // Display Learnora answer on the left
+        const botMessage = document.createElement("div");
+        botMessage.className = "bot-message";
+        botMessage.textContent = data.reply || "No answer received.";
+        chatBox.appendChild(botMessage);
+
     } catch (error) {
-        chatBox.innerHTML += "<p>Connection error!</p>";
+        const errorMessage = document.createElement("div");
+        errorMessage.className = "bot-message";
+        errorMessage.textContent = "Connection error! Please try again.";
+        chatBox.appendChild(errorMessage);
     }
+
+    chatBox.scrollTop = chatBox.scrollHeight;
 }
