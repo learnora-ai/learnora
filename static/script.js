@@ -1,35 +1,71 @@
 
-/* ChatGPT-style message alignment */
+async function sendMessage() {
+    const input = document.getElementById("user-input");
+    const chatBox = document.getElementById("chat-box");
 
-#chat-box {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    padding: 20px;
-    overflow-y: auto;
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    // User message on right side
+    const userDiv = document.createElement("div");
+    userDiv.className = "user-message";
+    userDiv.textContent = message;
+    chatBox.appendChild(userDiv);
+
+    input.value = "";
+    input.disabled = true;
+
+    // AI loading message on left side
+    const botDiv = document.createElement("div");
+    botDiv.className = "bot-message";
+    botDiv.textContent = "Learnora is thinking...";
+    chatBox.appendChild(botDiv);
+
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    try {
+        const response = await fetch("/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: message
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.reply || "Server error");
+        }
+
+        botDiv.textContent = data.reply || "No response received.";
+
+    } catch (error) {
+        botDiv.textContent =
+            "Sorry! Something went wrong. Please try again.";
+
+        console.error(error);
+
+    } finally {
+        input.disabled = false;
+        input.focus();
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
 }
 
-/* User messages - RIGHT */
-.user-message {
-    align-self: flex-end;
-    max-width: 75%;
-    background: #f8d9eb;
-    color: #333;
-    padding: 12px 18px;
-    border-radius: 18px 18px 4px 18px;
-    text-align: left;
-    overflow-wrap: anywhere;
-}
+// Send message using Enter key
+document.addEventListener("DOMContentLoaded", function () {
+    const input = document.getElementById("user-input");
 
-/* Learnora responses - LEFT */
-.bot-message {
-    align-self: flex-start;
-    max-width: 85%;
-    background: #eee5fa;
-    color: #333;
-    padding: 14px 18px;
-    border-radius: 18px 18px 18px 4px;
-    text-align: left;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
+    if (input) {
+        input.addEventListener("keydown", function (event) {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+    }
+});
