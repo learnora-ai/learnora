@@ -1,65 +1,114 @@
 
-from flask import Flask, render_template, request, jsonify
-from google import genai
-import os
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-app = Flask(__name__)
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: linear-gradient(135deg, #ffe4ec, #fbcfe8, #f9a8d4);
+    color: #70264b;
+    min-height: 100vh;
+    padding: 25px;
+}
 
-client = genai.Client(
-    api_key=os.environ.get("GEMINI_API_KEY")
-)
+header {
+    text-align: center;
+    padding: 30px 10px;
+}
 
-@app.route("/")
-def home():
-    return render_template("index.html")
+header h1 {
+    font-size: 42px;
+    color: #be185d;
+}
 
-@app.route("/chat", methods=["POST"])
-def chat():
-    try:
-        data = request.get_json()
-        message = data.get("message", "").strip()
+header p {
+    color: #831843;
+    margin-top: 8px;
+}
 
-        if not message:
-            return jsonify({"reply": "Please enter a question."})
+main {
+    max-width: 850px;
+    margin: 20px auto;
+}
 
-        prompt = f"""
-        You are Learnora, an AI learning assistant for college students.
+.chat-container {
+    background: rgba(255, 255, 255, 0.9);
+    padding: 30px;
+    border-radius: 22px;
+    box-shadow: 0 10px 30px rgba(190, 24, 93, 0.15);
+}
 
-        Answer the following question in simple, clear language.
+h2 {
+    text-align: center;
+    color: #be185d;
+    margin-bottom: 12px;
+}
 
-        Follow this format whenever suitable:
+.chat-container > p {
+    text-align: center;
+    margin-bottom: 22px;
+}
 
-        1. Start with a short heading.
-        2. Give a brief definition or introduction.
-        3. Explain the answer using numbered points.
-        4. Use bullet points for lists.
-        5. Include a simple example when useful.
-        6. End with a short conclusion.
+#chat-box {
+    background: #fff1f6;
+    color: #3f2533;
+    padding: 20px;
+    border-radius: 15px;
+    min-height: 180px;
+    line-height: 1.8;
+    margin-bottom: 18px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
 
-        IMPORTANT:
-        - Avoid long paragraphs.
-        - Keep sentences short.
-        - Put each important point on a separate line.
-        - Use headings to organise the answer.
-        - Make answers easy for students to understand.
+.bot-message {
+    background: #fce7f3;
+    padding: 14px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+}
 
-        Student's question: {message}
-        """
+.input-area {
+    display: flex;
+    gap: 10px;
+}
 
-        response = client.models.generate_content(
-            model="gemini-3.5-flash-lite",
-            contents=prompt
-        )
+input {
+    flex: 1;
+    min-width: 0;
+    padding: 15px;
+    border: 2px solid #f9a8d4;
+    border-radius: 12px;
+    outline: none;
+    font-size: 16px;
+}
 
-        return jsonify({
-            "reply": response.text or "No answer received."
-        })
+button {
+    background: #db2777;
+    color: white;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
 
-    except Exception as e:
-        print("GEMINI ERROR:", repr(e))
-        return jsonify({
-            "reply": "AI is busy. Please try again."
-        }), 500
+button:hover {
+    background: #be185d;
+}
 
-if __name__ == "__main__":
-    app.run(debug=True)
+@media (max-width: 550px) {
+    body {
+        padding: 12px;
+    }
+
+    .chat-container {
+        padding: 18px;
+    }
+
+    .input-area {
+        flex-direction: column;
+    }
+}
