@@ -1,36 +1,34 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Learnora AI Chatbot</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learnora - AI Learning Companion</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
 
-    <header>
-        <h1>Learnora</h1>
-        <p>Your Smart AI Assistant</p>
+    <header class="top-bar">
+        <h2>Learnora</h2>
+        <span>Your Smart AI Learning Companion</span>
     </header>
 
-    <main>
-        <div class="chat-container">
-            <h2>Welcome to Learnora!</h2>
-            <p>Ask anything. Learn something new.</p>
-
-            <div id="chat-box">
-                <div class="bot-message">
-                    Hello! I'm Learnora. How can I help you?
-                </div>
-            </div>
-
-            <div class="input-area">
-                <input type="text" id="user-input"
-                placeholder="Ask your question...">
-
-                <button onclick="sendMessage()">Send</button>
-            </div>
+    <main id="chat-box" class="chat-box">
+        <div class="message bot-message">
+            Hello! I'm Learnora. How can I help you today?
         </div>
     </main>
+
+    <div class="input-container">
+        <input
+            type="text"
+            id="user-input"
+            placeholder="Message Learnora..."
+            onkeydown="if(event.key === 'Enter') sendMessage()"
+        >
+        <button onclick="sendMessage()">Send</button>
+    </div>
 
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 
